@@ -2,6 +2,7 @@ package modelo;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Carrito {
@@ -51,12 +52,12 @@ public class Carrito {
 		this.cliente = cliente;
 	}
 
-	public Carrito(int idCarrito, LocalDate fecha, LocalTime hora, List<ItemCarrito> lstItem, Cliente cliente) {
+	public Carrito(int idCarrito, LocalDate fecha, LocalTime hora, Cliente cliente) {
 		super();
 		this.idCarrito = idCarrito;
 		this.fecha = fecha;
 		this.hora = hora;
-		this.lstItem = lstItem;
+		this.lstItem = new ArrayList<ItemCarrito>();
 		this.cliente = cliente;
 	}
 
@@ -95,12 +96,14 @@ public class Carrito {
 		boolean flag = false;
 		int i = 0;
 		int id = 0;
-		while (lstItem.size() > i && flag != true) {
+		while (lstItem.size() > i ) {
 			if (lstItem.get(i).getProducto().equals(producto)) {
 
 				lstItem.get(i).setCantidad(lstItem.get(i).getCantidad() + 1);
 
 			}
+			i++;	
+		}
 
 			if (lstItem.isEmpty()) {
 				id = 1;
@@ -111,8 +114,8 @@ public class Carrito {
 			lstItem.add(new ItemCarrito(id, producto, cantidad));
 
 			flag = true;
-			i++;
-		}
+	
+		
 		return flag;
 	}
 
@@ -126,17 +129,23 @@ public class Carrito {
 	public boolean eliminarItem(Producto producto, int cantidad) throws Exception {
 		int i = 0;
 		boolean flag = false;
-		while (lstItem.size() > i) {
-			if (lstItem.get(i).getCantidad() == cantidad) {
-				lstItem.remove(i);
-				flag = true;
-			}
+		while (lstItem.size() > i && flag!=true) {
 			if (lstItem.get(i).getProducto().equals(producto)) {
 
 				lstItem.get(i).setCantidad(lstItem.get(i).getCantidad() - 1);
+				flag = true;
+			}
+			else if (lstItem.get(i).getCantidad() == cantidad) {
+				lstItem.remove(i);
+				flag = true;
+			}
+			if(lstItem.get(i).getCantidad() > cantidad) {
 				throw new Exception("es menor la cantidad");
 
 			}
+		
+			
+			i++;
 
 		}
 		return flag;

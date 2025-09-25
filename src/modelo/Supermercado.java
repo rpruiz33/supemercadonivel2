@@ -2,6 +2,7 @@ package modelo;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 import modelo.Producto;
 
@@ -34,11 +35,11 @@ public class Supermercado {
 		this.lstCarrito = lstCarrito;
 	}
 
-	public Supermercado(List<Producto> lstProducto, List<Cliente> lstCLiente, List<Carrito> lstCarrito) {
+	public Supermercado() {
 		super();
-		LstProducto = lstProducto;
-		this.lstCLiente = lstCLiente;
-		this.lstCarrito = lstCarrito;
+		this.LstProducto = new ArrayList<Producto>();
+		this.lstCLiente = new ArrayList<Cliente>();
+		this.lstCarrito = new ArrayList<Carrito>();
 	}
 
 	@Override
@@ -53,7 +54,7 @@ public class Supermercado {
 		if (LstProducto.isEmpty()) {
 			id = 1;
 		} else {
-			id = LstProducto.get(LstProducto.size() + 1).getIdProducto() - 1;
+			id = LstProducto.get(LstProducto.size() - 1).getIdProducto() + 1;
 
 		}
 		p = new Producto(id, producto, precio);
@@ -65,22 +66,22 @@ public class Supermercado {
 		int id = 0;
 		int i = 0;
 		boolean flag = false;
-
-		while (lstCLiente.size() > i && flag == true) {
+		System.out.println(lstCLiente.size());
+		while (lstCLiente.size() > i && flag != false) {
 			if (lstCLiente.get(i).getCliente().equals(cliente)) {
 				throw new Exception(" el cliente ya existe");
-			} else {
 			}
-			if (lstCLiente.isEmpty()) {
-				id = 1;
-			} else {
-				id = lstCLiente.get(lstCLiente.size() + 1).getIdCliente() - 1;
-
-			}
-
-			lstCLiente.add(new Cliente(id, cliente, dni, direccion));
-			flag = true;
+			i++;
 		}
+		if (lstCLiente.isEmpty()) {
+			id = 1;
+		} else {
+			id = lstCLiente.get(lstCLiente.size() - 1).getIdCliente() + 1;
+
+		}
+
+		lstCLiente.add(new Cliente(id, cliente, dni, direccion));
+		flag = true;
 
 		return flag;
 	}
@@ -120,24 +121,24 @@ public class Supermercado {
 
 	public boolean agregaCarrito(LocalDate fecha, LocalTime hora, Cliente cliente) throws Exception {
 		int i = 0;
-		int id = 1;
+		int id = 0;
 		boolean flag = false;
 
-		while (lstCarrito.size() > i && flag != true) {
+		while (lstCarrito.size() > i && flag != false) {
 			if (lstCarrito.get(i).getHora().equals(hora) && (lstCarrito.get(i).getFecha().equals(fecha))
 					&& (lstCarrito.get(i).getCliente().equals(cliente))) {
 				throw new Exception("el carrito ya existe en la lista");
 			}
-			if (lstCarrito.isEmpty()) {
-				id = 1;
-			}
-
-			id = lstCarrito.get(lstCarrito.size() - 1).getIdCarrito() + 1;
-
-			flag = lstCarrito.add(new Carrito(id, fecha, hora, null, cliente));
-
 			i++;
 		}
+		if (lstCarrito.isEmpty()) {
+			id = 1;
+		} else {
+			id = lstCarrito.get(lstCarrito.size() - 1).getIdCarrito() + 1;
+		}
+		flag = lstCarrito.add(new Carrito(id, fecha, hora, cliente));
+
+		flag = true;
 
 		return flag;
 	}
@@ -150,10 +151,11 @@ public class Supermercado {
 		int i = 0;
 		boolean flag = false;
 		Carrito auxCarrito = null;
-		while (lstCarrito.size() > i && flag != false) {
+		while (lstCarrito.size() > i && flag!=true) {
 			if (lstCarrito.get(i).getIdCarrito() == idCarrito) {
-				flag = true;
+
 				auxCarrito = lstCarrito.get(i);
+				flag=true;
 			}
 			i++;
 
@@ -171,10 +173,9 @@ public class Supermercado {
 		Carrito auxCarrito = traerCarrito(idCarrito);
 		if (auxCarrito == null) {
 			throw new Exception("no existe el carrito");
-		} else {
-			lstCarrito.remove(auxCarrito.getIdCarrito());
-			flag = true;
 		}
+		lstCarrito.remove(auxCarrito.getIdCarrito());
+		flag = true;
 
 		return flag;
 	}
@@ -219,11 +220,9 @@ public class Supermercado {
 		return total;
 
 	}
-	
-	
-	/*17) +calcularTotal(LocalDate fecha): float*/
-	
-	
+
+	/* 17) +calcularTotal(LocalDate fecha): float */
+
 	public float calcularTotal(LocalDate fecha) {
 		int i = 0;
 		float total = 0;
@@ -239,25 +238,24 @@ public class Supermercado {
 		return total;
 
 	}
-	
 
-
-	/*18) +calcularTotal(int mes, int anio): float
-	Si el mes es incorrecto (por ejemplo 23), levantar una excepción. (Dejar para más adelante)*/
-	public float calcularTotal(int mes, int anio) throws Exception{
+	/*
+	 * 18) +calcularTotal(int mes, int anio): float Si el mes es incorrecto (por
+	 * ejemplo 23), levantar una excepción. (Dejar para más adelante)
+	 */
+	public float calcularTotal(int mes, int anio) throws Exception {
 		int i = 0;
 		float total = 0;
 		while (lstCarrito.size() > i) {
-			if(mes<1|| mes>12) {
-			 throw new Exception("mes  fuera de ranfgo");
+			if (mes < 1 || mes > 12) {
+				throw new Exception("mes  fuera de ranfgo");
 			}
-			 int j = 0;
-	            while (j < lstCarrito.get(i).getLstItem().size()) {
-	                ItemCarrito item = lstCarrito.get(i).getLstItem().get(j);
-	                total += item.getCantidad() * item.getProducto().getPrecio();
-	                j++;
-	            }
-	
+			int j = 0;
+			while (j < lstCarrito.get(i).getLstItem().size()) {
+				ItemCarrito item = lstCarrito.get(i).getLstItem().get(j);
+				total += item.getCantidad() * item.getProducto().getPrecio();
+				j++;
+			}
 
 			i++;
 
@@ -266,22 +264,24 @@ public class Supermercado {
 
 	}
 
+	/*
+	 * 19) +calcularTotal(LocalDate fechaInicio, LocalDate fechaFin, Cliente
+	 * cliente): float Si el cliente no existe levantar una excepción. (Dejar para
+	 * más adelante)
+	 */
 
-	/*19) +calcularTotal(LocalDate fechaInicio, LocalDate fechaFin,
-			Cliente cliente): float
-			Si el cliente no existe levantar una excepción. (Dejar para más adelante)*/
-	
-	
-	public float calcularTotal(LocalDate fechaInicio, LocalDate fechaFin,Cliente cliente)throws Exception {
+	public float calcularTotal(LocalDate fechaInicio, LocalDate fechaFin, Cliente cliente) throws Exception {
 		int i = 0;
 		float total = 0;
 		while (lstCarrito.size() > i) {
-			if(!lstCarrito.get(i).getCliente().equals(cliente)) {
+			if (!lstCarrito.get(i).getCliente().equals(cliente)) {
 				throw new Exception("el cliente no existe");
 			}
-			if (lstCarrito.get(i).getFecha().isBefore(fechaFin) && lstCarrito.get(i).getFecha().isAfter(fechaInicio)&&lstCarrito.get(i).getCliente().equals(cliente)) {
-				
-				total += lstCarrito.get(i).getLstItem().get(i).getCantidad() * lstCarrito.get(i).getLstItem().get(i).getProducto().getPrecio();
+			if (lstCarrito.get(i).getFecha().isBefore(fechaFin) && lstCarrito.get(i).getFecha().isAfter(fechaInicio)
+					&& lstCarrito.get(i).getCliente().equals(cliente)) {
+
+				total += lstCarrito.get(i).getLstItem().get(i).getCantidad()
+						* lstCarrito.get(i).getLstItem().get(i).getProducto().getPrecio();
 			}
 
 			i++;
@@ -290,84 +290,88 @@ public class Supermercado {
 		return total;
 
 	}
-	
-	/*20) +calcularTotal(LocalDate fecha, Cliente cliente): float
-	Si el cliente no existe levantar una excepción. (Dejar para más adelante)*/
-	
-	
-	public float calcularTotal(LocalDate fecha, Cliente cliente)throws Exception {
-		
+
+	/*
+	 * 20) +calcularTotal(LocalDate fecha, Cliente cliente): float Si el cliente no
+	 * existe levantar una excepción. (Dejar para más adelante)
+	 */
+
+	public float calcularTotal(LocalDate fecha, Cliente cliente) throws Exception {
+
 		int i = 0;
 		float total = 0;
 		while (lstCarrito.size() > i) {
-			if(!lstCarrito.get(i).getCliente().equals(cliente)) {
+			if (!lstCarrito.get(i).getCliente().equals(cliente)) {
 				throw new Exception("el cliente no existe");
 			}
-			if (lstCarrito.get(i).getFecha().isEqual(fecha)&&lstCarrito.get(i).getCliente().equals(cliente)) {
+			if (lstCarrito.get(i).getFecha().isEqual(fecha) && lstCarrito.get(i).getCliente().equals(cliente)) {
 			}
-				total += lstCarrito.get(i).getLstItem().get(i).getCantidad()* lstCarrito.get(i).getLstItem().get(i).getProducto().getPrecio();
-			
+			total += lstCarrito.get(i).getLstItem().get(i).getCantidad()
+					* lstCarrito.get(i).getLstItem().get(i).getProducto().getPrecio();
 
 			i++;
 
 		}
 		return total;
 	}
-	
-	/*21) +calcularTotal(int mes, int anio, Cliente cliente): float
-	Si el cliente no existe y/o el mes es incorrecto levantar una excepción. (Dejar para más adelante)*/
-	
-	
-		public float calcularTotal(int mes, int anio,Cliente cliente) throws Exception{
-			int i = 0;
-			float total = 0;
-			while (lstCarrito.size() > i) {
-				if(mes<1|| mes>12 ) {
-				 throw new Exception("mes  fuera de ranfgo");
-				}
-				if(!lstCarrito.get(i).getCliente().equals(cliente)) {
-					throw new Exception("el cliente no existe");
-				}
-				 int j = 0;
-		            while (j < lstCarrito.get(i).getLstItem().size()) {
-		                ItemCarrito item = lstCarrito.get(i).getLstItem().get(j);
-		                total += item.getCantidad() * item.getProducto().getPrecio();
-		                j++;
-		            }
-		
-		
-				i++;
-		
-			}
-			return total;
-		
-		}
 
-/*22) +calcularTotal(int mes, int anio, int dniCliente): float
-Si el cliente no existe y/o el mes es incorrecto levantar una excepción. (Dejar para más adelante)*/
-		public float calcularTotal(int mes, int anio,int dniCliente) throws Exception{
-			int i = 0;
-			float total = 0;
-			while (lstCarrito.size() > i) {
-				if(mes<1|| mes>12 ) {
-				 throw new Exception("mes  fuera de ranfgo");
-				}
-				if(lstCarrito.get(i).getCliente().getDni()!=dniCliente) {
-					throw new Exception("el dni ya existe");
-				}
-				 int j = 0;
-		            while (j < lstCarrito.get(i).getLstItem().size()) {
-		                ItemCarrito item = lstCarrito.get(i).getLstItem().get(j);
-		                total += item.getCantidad() * item.getProducto().getPrecio();
-		                j++;
-		            }
-		
-		
-				i++;
-		
+	/*
+	 * 21) +calcularTotal(int mes, int anio, Cliente cliente): float Si el cliente
+	 * no existe y/o el mes es incorrecto levantar una excepción. (Dejar para más
+	 * adelante)
+	 */
+
+	public float calcularTotal(int mes, int anio, Cliente cliente) throws Exception {
+		int i = 0;
+		float total = 0;
+		while (lstCarrito.size() > i) {
+			if (mes < 1 || mes > 12) {
+				throw new Exception("mes  fuera de ranfgo");
 			}
-			return total;
-		
+			if (!lstCarrito.get(i).getCliente().equals(cliente)) {
+				throw new Exception("el cliente no existe");
+			}
+			int j = 0;
+			while (j < lstCarrito.get(i).getLstItem().size()) {
+				ItemCarrito item = lstCarrito.get(i).getLstItem().get(j);
+				total += item.getCantidad() * item.getProducto().getPrecio();
+				j++;
+			}
+
+			i++;
+
 		}
+		return total;
+
+	}
+
+	/*
+	 * 22) +calcularTotal(int mes, int anio, int dniCliente): float Si el cliente no
+	 * existe y/o el mes es incorrecto levantar una excepción. (Dejar para más
+	 * adelante)
+	 */
+	public float calcularTotal(int mes, int anio, int dniCliente) throws Exception {
+		int i = 0;
+		float total = 0;
+		while (lstCarrito.size() > i) {
+			if (mes < 1 || mes > 12) {
+				throw new Exception("mes  fuera de ranfgo");
+			}
+			if (lstCarrito.get(i).getCliente().getDni() != dniCliente) {
+				throw new Exception("el dni ya existe");
+			}
+			int j = 0;
+			while (j < lstCarrito.get(i).getLstItem().size()) {
+				ItemCarrito item = lstCarrito.get(i).getLstItem().get(j);
+				total += item.getCantidad() * item.getProducto().getPrecio();
+				j++;
+			}
+
+			i++;
+
+		}
+		return total;
+
+	}
 
 }
